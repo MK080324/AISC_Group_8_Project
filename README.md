@@ -417,10 +417,13 @@ the same terms, are:
 7. **The review window ends on 2026-12-31.**  After that the page stays
    readable and the transcript export still works, but new questions are
    refused until the operator extends `AISC_REVIEW_WINDOW_END`.
-8. **The public Caddy configuration is not persisted.**  The site was
-   loaded through the admin API; a gateway restart can remove it until the
-   owner applies the prepared Caddyfile.  This is an operational risk, not
-   an application bug.
+8. **The public HTTPS configuration is persisted, but the demo is a
+   time-boxed deployment.**  On 2026-11-28 the reverse-proxy configuration
+   for the demo and for the Telegram test site was written to persistent
+   storage and verified: both sites returned HTTP 200.  The demo is expected
+   to remain reachable through the review window that ends on 2026-12-31;
+   after that, availability depends on the operator, not on the application
+   code.  This is an operational arrangement, not a product feature.
 9. **The service is single-process.**  The ledger, calendar store and rate
    limiter use in-process locks; a multi-worker deployment could double
    write, double count or duplicate a ledger entry.
@@ -443,9 +446,13 @@ the same terms, are:
 15. **One storage-failure path degrades silently.**  If the web session
     directory is unwritable, the reply is still returned but the transcript
     is not saved and the user is not told.
-16. **Some screenshots use an offline scripted model**, and the two table
-    images are HTML renderings of real terminal output.  Their captions
-    say so; they are not presented as live-model or terminal photographs.
+16. **Screenshot evidence is deliberately narrow.**  The three figures in
+    the delivery document are English-language captures of the team's
+    running system; none shows a model-generated reply, and no full-page
+    long screenshot is reproduced.  The two result tables are reproduced as
+    text, not screenshots, so they can be checked line by line.
+    Configuration evidence is textual because the available configuration
+    captures carry Chinese headers.
 17. **The model is an external dependency.**  If the relay is down, a turn
     ends with `status=error` and a readable message; the system does not
     retry and does not fabricate a half answer.
@@ -511,7 +518,7 @@ the same terms, are:
 MIT.  See [`LICENSE`](LICENSE).
 
 Copyright (c) 2026 Group 8, HKUST AISC — ZHANG Jiamin, ALVINNURI Halwa
-Anjumi, LIU Zichuan, RACHMADHIANA Amadia Nasywa, SUBEKTIO Kevin Christian.
+Anjumi, LIU Zichuan, RACHMADHIANA Amadia Nasywa, SUBEKTI Kevin Christian.
 
 The synthetic corpus and the evaluation sets are released under the same
 MIT license.  No third-party code is bundled; `certifi` is an optional
