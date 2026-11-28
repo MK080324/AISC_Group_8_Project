@@ -18,7 +18,11 @@ state/
 *.sqlite3
 access.json
 .proposal_key
-tmp/
+# The scratch directory stays in the tree as an empty placeholder: several
+# modules create their per-test subdirectories under <project>/tmp and
+# assume the parent exists.  Its contents are never tracked.
+tmp/*
+!tmp/.gitkeep
 logs/
 *.log
 

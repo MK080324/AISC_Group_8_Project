@@ -1,0 +1,3 @@
+This file keeps the empty scratch directory in the repository.
+Runtime files under tmp/ are ignored; the directory itself must exist
+because the self-tests create their temporary subdirectories here.
