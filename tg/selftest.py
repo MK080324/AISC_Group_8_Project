@@ -1026,29 +1026,46 @@ def test_multipart_retry_rebuilds_body() -> None:
 # runner
 # --------------------------------------------------------------------------
 def run() -> int:
+    # ``get_token`` reads the config file on purpose (the environment is
+    # ignored by the product code).  A fresh clone has no config.json, so
+    # the self-test writes a throw-away config with a placeholder token and
+    # points AISC_CONFIG_PATH at it.  No real credential is involved.
     saved_token = os.environ.get("AISC_TG_BOT_TOKEN")
+    saved_cfg_path = os.environ.get("AISC_CONFIG_PATH")
+    cfg_dir = tempfile.mkdtemp(prefix="aisc-tg-selftest-config-")
+    cfg_path = os.path.join(cfg_dir, "config.json")
+    with open(cfg_path, "w", encoding="utf-8") as handle:
+        handle.write('{"AISC_TG_BOT_TOKEN": '
+                     '"000000000:PLACEHOLDER_TOKEN_FOR_SELFTEST_NOT_REAL"}')
+    os.environ["AISC_CONFIG_PATH"] = cfg_path
     os.environ["AISC_TG_BOT_TOKEN"] = "000000000:PLACEHOLDER_TOKEN_FOR_SELFTEST_NOT_REAL"
 
-    print("=== AISC telegram 自测 ===")
-    for wrapper in _TESTS:
-        wrapper()
+    try:
+        print("=== AISC telegram 自测 ===")
+        for wrapper in _TESTS:
+            wrapper()
 
-    passed = 0
-    failed = 0
-    for name, ok, message in _results:
-        if ok:
-            passed += 1
-            print("  PASS  %s" % name)
+        passed = 0
+        failed = 0
+        for name, ok, message in _results:
+            if ok:
+                passed += 1
+                print("  PASS  %s" % name)
+            else:
+                failed += 1
+                print("  FAIL  %s  ->  %s" % (name, message))
+        print("=== %s passed, %s failed ===" % (passed, failed))
+        return 0 if failed == 0 else 1
+    finally:
+        shutil.rmtree(cfg_dir, ignore_errors=True)
+        if saved_token is None:
+            os.environ.pop("AISC_TG_BOT_TOKEN", None)
         else:
-            failed += 1
-            print("  FAIL  %s  ->  %s" % (name, message))
-    print("=== %s passed, %s failed ===" % (passed, failed))
-
-    if saved_token is None:
-        os.environ.pop("AISC_TG_BOT_TOKEN", None)
-    else:
-        os.environ["AISC_TG_BOT_TOKEN"] = saved_token
-    return 0 if failed == 0 else 1
+            os.environ["AISC_TG_BOT_TOKEN"] = saved_token
+        if saved_cfg_path is None:
+            os.environ.pop("AISC_CONFIG_PATH", None)
+        else:
+            os.environ["AISC_CONFIG_PATH"] = saved_cfg_path
 
 
 if __name__ == "__main__":
