@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.mk.aisc</string>
+
+    <!-- Replace USER with the deployment account before installing this
+         file.  The wrapper sources ~/.aisc/service.env (mode 600) and maps
+         the machine's existing ANTHROPIC_AUTH_TOKEN to AISC_LLM_API_KEY
+         inside the process.  No credential is written into this file. -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/USER/.aisc/run-service.sh</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/USER/innovative/aisc</string>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <!-- Self-healing: launchd restarts the service if it exits. -->
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PYTHONUNBUFFERED</key>
+        <string>1</string>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/Users/USER/innovative/aisc/logs/服务.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/USER/innovative/aisc/logs/错误.log</string>
+</dict>
+</plist>
